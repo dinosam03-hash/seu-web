@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEU — Sistema de Estrutura Unificada • Nova Nexus</title>
+  <style>
+    :root{
+      --bg:#050814; --panel:#0B1220; --card:#111827; --line:#1E293B;
+      --text:#E5E7EB; --muted:#8B9BB4; --cyan:#22D3EE; --cyan2:#06B6D4;
+      --gold:#FBBF24; --green:#34D399; --danger:#F87171;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+    header h1{color:var(--cyan);font-size:22px}
+    header small{color:var(--muted);display:block;font-size:12px}
+    .status{text-align:right;font-size:13px}
+    .on{color:var(--green);font-weight:700}
+    .off{color:var(--danger);font-weight:700}
+    nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;background:#0A1020;border-bottom:1px solid var(--line)}
+    nav button{background:#152033;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px}
+    nav button.active{background:#0E4A5A;color:var(--cyan);border-color:#155E75}
+    main{max-width:1100px;margin:0 auto;padding:16px}
+    .panel{display:none}
+    .panel.active{display:block}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+    .card h3{font-size:16px;margin-bottom:6px}
+    .meta{color:var(--muted);font-size:13px;display:grid;gap:3px}
+    .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .tag{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #243044;background:#0F172A;color:#B6C2D9}
+    .tag.code{border-color:#155E75;color:#67E8F9;font-weight:700}
+    .tag.cargo{border-color:#3B3B1F;color:#FDE68A}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+    .form{display:grid;gap:8px}
+    .form label{font-size:12px;color:var(--muted)}
+    .form input,.form select,.form textarea{
+      width:100%;height:40px;border-radius:10px;border:1px solid var(--line);
+      background:#0F172A;color:var(--text);padding:0 10px;font-size:14px
+    }
+    .form textarea{height:80px;padding:8px 10px;resize:vertical}
+    .form button,.btn{
+      height:40px;border:none;border-radius:10px;background:var(--cyan2);color:#042F2E;
+      font-weight:700;cursor:pointer;padding:0 14px
+    }
+    .btn.secondary{background:#152033;color:var(--cyan);border:1px solid #155E75}
+    .btn.danger{background:#7F1D1D;color:#FECACA}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .empty{color:var(--muted);font-size:13px;padding:10px;text-align:center}
+    .tree-unit{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+    .tree-unit > summary,.tree-sq > summary{
+      list-style:none;cursor:pointer;padding:12px 14px;background:#0B1220;
+      display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap
+    }
+    .tree-unit > summary::-webkit-details-marker,.tree-sq > summary::-webkit-details-marker{display:none}
+    .tree-sq{border-top:1px solid var(--line)}
+    .tree-sq > summary{background:#0E1628}
+    .membros-list{padding:8px 12px 12px}
+    .membro-line{
+      padding:8px 10px;margin:6px 0;border-radius:10px;background:#0F172A;border:1px solid #1E293B;
+      display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center
+    }
+    .membro-line b{font-size:14px}
+    .membro-line span{font-size:12px;color:var(--muted)}
+    #login{
+      position:fixed;inset:0;background:rgba(5,8,20,.94);display:flex;align-items:center;justify-content:center;z-index:50
+    }
+    .login-card{width:min(400px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+    .login-card h2{color:var(--cyan);margin-bottom:6px}
+    .login-card p{color:var(--muted);font-size:13px;margin-bottom:14px}
+    .erro{color:#FCA5A5;font-size:13px;min-height:18px;margin-top:8px}
+    .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#0F172A;border:1px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div id="login">
+    <div class="login-card">
+      <h2>SEU // Nova Nexus</h2>
+      <p>Sistema de Estrutura Unificada — entre com nome e senha de membro.</p>
+      <div class="form">
+        <label>Nome</label>
+        <input id="loginNome" list="listaMembros" placeholder="Ex: Samuel" />
+        <datalist id="listaMembros"></datalist>
+        <label>Senha</label>
+        <input id="loginSenha" type="password" placeholder="senha" />
+        <button id="btnLogin">ENTRAR</button>
+        <div class="erro" id="loginErro"></div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>SEU</h1>
+      <small>Sistema de Estrutura Unificada • Nova Nexus</small>
+    </div>
+    <div class="status">
+      <div id="conn" class="off">● OFFLINE</div>
+      <small id="who">—</small>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="hierarquia">Hierarquia</button>
+    <button class="tab" data-tab="membros">Membros</button>
+    <button class="tab" data-tab="unidades">Unidades</button>
+    <button class="tab" data-tab="esquadroes">Esquadrões</button>
+    <button class="tab" data-tab="gestao">Gestão</button>
+  </nav>
+
+  <main>
+    <!-- HIERARQUIA -->
+    <section id="tab-hierarquia" class="panel active">
+      <div class="card">
+        <h3>Árvore ao vivo</h3>
+        <div class="meta">Unidade = número • Esquadrão = letra • Código = <b style="color:#67E8F9">E + letra + U + número</b> (ex: EAU1)</div>
+      </div>
+      <div id="arvore" class="empty">Carregando estrutura...</div>
+    </section>
+
+    <!-- MEMBROS -->
+    <section id="tab-membros" class="panel">
+      <div class="card">
+        <h3>Membros cadastrados</h3>
+        <div class="meta">Lista sincronizada com Firestore</div>
+      </div>
+      <div id="listaMembrosView" class="grid"></div>
+    </section>
+
+    <!-- UNIDADES -->
+    <section id="tab-unidades" class="panel">
+      <div class="card">
+        <h3>Unidades</h3>
+        <div class="meta">Identificadas por número (1, 2, 3…)</div>
+      </div>
+      <div id="listaUnidades" class="grid"></div>
+    </section>
+
+    <!-- ESQUADRÕES -->
+    <section id="tab-esquadroes" class="panel">
+      <div class="card">
+        <h3>Esquadrões</h3>
+        <div class="meta">Identificados por letra + unidade → código EAU1, EBU2…</div>
+      </div>
+      <div id="listaEsquadroes" class="grid"></div>
+    </section>
+
+    <!-- GESTÃO -->
+    <section id="tab-gestao" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h3>Criar Unidade</h3>
+          <div class="form">
+            <label>Número da unidade</label>
+            <input id="uNumero" type="number" min="1" placeholder="1" />
+            <label>Nome da unidade</label>
+            <input id="uNome" placeholder="Ex: Unidade Aurora" />
+            <label>Líder (nome do membro)</label>
+            <input id="uLider" placeholder="Ex: Maria Clara" />
+            <button id="btnCriarUnidade">Criar unidade</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Criar Esquadrão</h3>
+          <div class="form">
+            <label>Letra do esquadrão</label>
+            <input id="eLetra" maxlength="1" placeholder="A" style="text-transform:uppercase" />
+            <label>Número da unidade</label>
+            <input id="eUnidade" type="number" min="1" placeholder="1" />
+            <label>Nome do esquadrão</label>
+            <input id="eNome" placeholder="Ex: Esquadrão Cristal" />
+            <label>Capitão (opcional)</label>
+            <input id="eCapitao" placeholder="Ex: Théo" />
+            <button id="btnCriarEsquadrao">Criar esquadrão</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Adicionar / atualizar membro</h3>
+          <div class="form">
+            <label>Nome</label>
+            <input id="mNome" placeholder="Ex: Felipe" />
+            <label>Cargo</label>
+            <select id="mCargo">
+              <option>Supremo Comandante</option>
+              <option>Comandante de Frota</option>
+              <option>Coadjutor Geral</option>
+              <option>Comandante</option>
+              <option>Capitão</option>
+              <option>Diretor</option>
+              <option>Tenente</option>
+              <option>Oficial</option>
+              <option>Sargento</option>
+              <option>Soldado</option>
+              <option>Novato</option>
+              <option>Membro</option>
+            </select>
+            <label>Unidade (número)</label>
+            <input id="mUnidade" type="number" min="1" placeholder="1" />
+            <label>Esquadrão (letra)</label>
+            <input id="mEsquadrao" maxlength="1" placeholder="A" style="text-transform:uppercase" />
+            <label>Poder (opcional)</label>
+            <input id="mPoder" placeholder="Ex: Absorção" />
+            <label>Alcunha (opcional)</label>
+            <input id="mAlcunha" placeholder="Ex: Escorpião Negro" />
+            <button id="btnSalvarMembro">Salvar membro</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Semear estrutura inicial</h3>
+          <div class="meta" style="margin-bottom:10px">
+            Preenche Pilares + 9 comandantes (Felipe/Davi) e unidades/esquadrões base. Só use se estiver vazio.
+          </div>
+          <button class="btn secondary" id="btnSeed">Carregar estrutura Nova Nexus</button>
+        </div>
+      </div>
+      <div class="erro" id="gestaoMsg" style="color:#67E8F9;margin-top:8px"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    // ===== COLE A CONFIG DO PROJETO SGF MOBILE AQUI =====
+ const firebaseConfig = {
+  apiKey: "AIzaSyBgsJ8lDq3Z1eieDq3XA8iZ8GXRRVTCBzQ",
+  authDomain: "sgf-mobile-ed9e4.firebaseapp.com",
+  projectId: "sgf-mobile-ed9e4",
+  storageBucket: "sgf-mobile-ed9e4.firebasestorage.app",
+  messagingSenderId: "621381698475",
+  appId: "1:621381698475:web:5130df5bae4f1db19708ee",
+  measurementId: "G-8VP3P3FJYD"
+};
+    // ====================================================
+
+    // Senhas locais (iguais ao SMN) — só para entrar no SEU
+    const SENHAS = {
+      "samuel": "k9p2xm",
+      "leonardo": "q7m4vz",
+      "talles": "r3nutj",
+      "maria clara": "h6t1kc",
+      "gael": "f5j7nd",
+      "juan": "m8c3ys",
+      "lucas": "p4w6tr",
+      "noah": "z1a9ue",
+      "gabriel coutinho": "d7k2hs",
+      "rafael": "v5n8qm",
+      "felipe": "w4k9pz",
+      "davi": "y7c2nm",
+      "ana leticia": "g3y6pb",
+      "ana letícia": "g3y6pb",
+      "luana": "c9r4wx",
+      "gabriela": "t2m7kf",
+      "lais": "n6h1jq",
+      "laís": "n6h1jq",
+      "theo": "w8s3ld",
+      "théo": "w8s3ld",
+      "manuella": "a4p9ve",
+      "esmael": "j1f6qt",
+      "pietra": "u3b7hw",
+      "vitoria": "e9m4zc",
+      "vitória": "e9m4zc",
+      "enri": "l2q5ky",
+      "lorena gomes": "x6t8pr",
+      "maria eduarda": "o4n1gs",
+      "maria alicia": "i8w3df",
+      "maria alícia": "i8w3df",
+      "lorenzo ricardo": "h5v9ma",
+      "luiz": "r7c2pk",
+      "mateo": "q9j4tn",
+      "caio": "z3l6wb",
+      "ezequiel": "m1s8ye",
+      "rebecca": "k4d7ux",
+      "laura": "p6h2nf"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const refPrincipal = doc(db, "seu", "principal");
+
+    let user = null;
+    let data = { membros: {}, unidades: {}, esquadroes: {}, historico: {}, notificacoes: {} };
+
+    const el = {
+      login: document.getElementById("login"),
+      loginNome: document.getElementById("loginNome"),
+      loginSenha: document.getElementById("loginSenha"),
+      loginErro: document.getElementById("loginErro"),
+      btnLogin: document.getElementById("btnLogin"),
+      conn: document.getElementById("conn"),
+      who: document.getElementById("who"),
+      arvore: document.getElementById("arvore"),
+      listaMembrosView: document.getElementById("listaMembrosView"),
+      listaUnidades: document.getElementById("listaUnidades"),
+      listaEsquadroes: document.getElementById("listaEsquadroes"),
+      gestaoMsg: document.getElementById("gestaoMsg"),
+      listaMembros: document.getElementById("listaMembros"),
+    };
+
+    Object.keys(SENHAS).forEach(n => {
+      const opt = document.createElement("option");
+      opt.value = n.replace(/\b\w/g, c => c.toUpperCase());
+      el.listaMembros.appendChild(opt);
+    });
+
+    function norm(s){
+      return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ");
+    }
+    function title(s){
+      return String(s||"").replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function codigoEsquadrao(letra, unidade){
+      return `E${String(letra||"").toUpperCase()}U${unidade}`;
+    }
+    function podeGerir(){
+      if (!user) return false;
+      const cargo = (data.membros[norm(user.nome)]?.cargo || "").toLowerCase();
+      return user.pilar || cargo.includes("comandante") || cargo.includes("pilar") || cargo.includes("supremo") || cargo.includes("coadjutor") || cargo.includes("frota");
+    }
+    function setConn(on){
+      el.conn.className = on ? "on" : "off";
+      el.conn.textContent = on ? "● ONLINE" : "● OFFLINE";
+    }
+    function msg(t){ el.gestaoMsg.textContent = t; }
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    function render(){
+      renderArvore();
+      renderMembros();
+      renderUnidades();
+      renderEsquadroes();
+    }
+
+    function renderArvore(){
+      const unidades = Object.entries(data.unidades || {}).sort((a,b)=>Number(a[0])-Number(b[0]));
+      if (!unidades.length) {
+        el.arvore.innerHTML = `<div class="empty">Nenhuma unidade ainda. Vá em Gestão → Criar unidade ou “Carregar estrutura”.</div>`;
+        return;
+      }
+      const membros = data.membros || {};
+      const esquadroes = data.esquadroes || {};
+
+      el.arvore.innerHTML = unidades.map(([num, u]) => {
+        const sqs = Object.entries(esquadroes)
+          .filter(([,e]) => String(e.unidade) === String(num))
+          .sort((a,b)=>String(a[1].letra).localeCompare(String(b[1].letra)));
+
+        const membrosUnidade = Object.values(membros).filter(m => String(m.unidade) === String(num) && !m.esquadrao);
+
+        return `
+          <details class="tree-unit" open>
+            <summary>
+              <div>
+                <b>Unidade ${num}</b> — ${u.nome || "Sem nome"}
+                <div class="meta">Líder: ${u.lider || "—"}</div>
+              </div>
+              <span class="pill">U${num}</span>
+            </summary>
+            ${sqs.length ? sqs.map(([code, e]) => {
+              const mems = Object.values(membros).filter(m =>
+                String(m.unidade) === String(num) && norm(m.esquadrao) === norm(e.letra)
+              );
+              return `
+                <details class="tree-sq" open>
+                  <summary>
+                    <div>
+                      <b>${code}</b> — ${e.nome || "Esquadrão " + e.letra}
+                      <div class="meta">Capitão: ${e.capitao || "—"}</div>
+                    </div>
+                    <span class="tag code">${code}</span>
+                  </summary>
+                  <div class="membros-list">
+                    ${mems.length ? mems.map(m => `
+                      <div class="membro-line">
+                        <div>
+                          <b>${m.nome}</b>
+                          <div><span>${m.cargo || ""}${m.alcunha ? " • " + m.alcunha : ""}</span></div>
+                        </div>
+                        <div class="tags">
+                          ${m.poder ? `<span class="tag">${m.poder}</span>` : ""}
+                          <span class="tag cargo">${m.cargo || ""}</span>
+                        </div>
+                      </div>
+                    `).join("") : `<div class="empty">Nenhum membro neste esquadrão</div>`}
+                  </div>
+                </details>`;
+            }).join("") : `<div class="empty" style="padding:12px">Nenhum esquadrão nesta unidade</div>`}
+            ${membrosUnidade.length ? `
+              <div class="membros-list">
+                <div class="meta" style="margin-bottom:6px">Membros na unidade (sem esquadrão)</div>
+                ${membrosUnidade.map(m => `
+                  <div class="membro-line">
+                    <div><b>${m.nome}</b><div><span>${m.cargo || ""}</span></div></div>
+                    <span class="tag cargo">${m.cargo || ""}</span>
+                  </div>`).join("")}
+              </div>` : ""}
+          </details>`;
+      }).join("");
+    }
+
+    function renderMembros(){
+      const arr = Object.values(data.membros || {}).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+      if (!arr.length) {
+        el.listaMembrosView.innerHTML = `<div class="empty">Nenhum membro no Firestore</div>`;
+        return;
+      }
+      el.listaMembrosView.innerHTML = arr.map(m => {
+        const code = m.esquadrao && m.unidade ? codigoEsquadrao(m.esquadrao, m.unidade) : (m.unidade ? `U${m.unidade}` : "—");
+        return `
+          <div class="card">
+            <h3>${m.nome}</h3>
+            <div class="meta">
+              <div>${m.cargo || ""} ${m.alcunha ? "• " + m.alcunha : ""}</div>
+              <div>Unidade: ${m.unidade || "—"} | Esquadrão: ${m.esquadrao ? String(m.esquadrao).toUpperCase() : "—"}</div>
+              <div>Poder: ${m.poder || "—"}</div>
+            </div>
+            <div class="tags">
+              <span class="tag code">${code}</span>
+              <span class="tag cargo">${m.cargo || ""}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderUnidades(){
+      const arr = Object.entries(data.unidades || {}).sort((a,b)=>Number(a[0])-Number(b[0]));
+      if (!arr.length) {
+        el.listaUnidades.innerHTML = `<div class="empty">Nenhuma unidade</div>`;
+        return;
+      }
+      el.listaUnidades.innerHTML = arr.map(([num, u]) => `
+        <div class="card">
+          <h3>Unidade ${num}</h3>
+          <div class="meta">
+            <div>${u.nome || ""}</div>
+            <div>Líder: ${u.lider || "—"}</div>
+          </div>
+          <div class="tags"><span class="tag code">U${num}</span></div>
+        </div>`).join("");
+    }
+
+    function renderEsquadroes(){
+      const arr = Object.entries(data.esquadroes || {}).sort((a,b)=>a[0].localeCompare(b[0]));
+      if (!arr.length) {
+        el.listaEsquadroes.innerHTML = `<div class="empty">Nenhum esquadrão</div>`;
+        return;
+      }
+      el.listaEsquadroes.innerHTML = arr.map(([code, e]) => `
+        <div class="card">
+          <h3>${code}</h3>
+          <div class="meta">
+            <div>${e.nome || "Esquadrão " + e.letra}</div>
+            <div>Unidade ${e.unidade} • Letra ${e.letra}</div>
+            <div>Capitão: ${e.capitao || "—"}</div>
+          </div>
+          <div class="tags"><span class="tag code">${code}</span></div>
+        </div>`).join("");
+    }
+
+    async function ensureDoc(){
+      const snap = await getDoc(refPrincipal);
+      if (!snap.exists()) {
+        await setDoc(refPrincipal, {
+          membros: {},
+          unidades: {},
+          esquadroes: {},
+          historico: {},
+          notificacoes: {}
+        });
+      }
+    }
+
+    function listen(){
+      onSnapshot(refPrincipal, (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        data = {
+          membros: d.membros || {},
+          unidades: d.unidades || {},
+          esquadroes: d.esquadroes || {},
+          historico: d.historico || {},
+          notificacoes: d.notificacoes || {}
+        };
+        setConn(true);
+        render();
+      }, (err) => {
+        console.error(err);
+        setConn(false);
+        msg("Erro Firestore: " + err.message);
+      });
+    }
+
+    async function criarUnidade(){
+      if (!podeGerir()) return msg("Sem permissão de gestão.");
+      const num = String(document.getElementById("uNumero").value || "").trim();
+      const nome = document.getElementById("uNome").value.trim();
+      const lider = document.getElementById("uLider").value.trim();
+      if (!num || !nome) return msg("Número e nome da unidade são obrigatórios.");
+      const unidades = { ...(data.unidades || {}), [num]: { nome, lider, atualizadoEm: Date.now() } };
+      await updateDoc(refPrincipal, { unidades });
+      msg(`Unidade ${num} salva.`);
+    }
+
+    async function criarEsquadrao(){
+      if (!podeGerir()) return msg("Sem permissão de gestão.");
+      const letra = document.getElementById("eLetra").value.trim().toUpperCase();
+      const unidade = String(document.getElementById("eUnidade").value || "").trim();
+      const nome = document.getElementById("eNome").value.trim();
+      const capitao = document.getElementById("eCapitao").value.trim();
+      if (!letra || !unidade) return msg("Letra e unidade são obrigatórios.");
+      const code = codigoEsquadrao(letra, unidade);
+      const esquadroes = {
+        ...(data.esquadroes || {}),
+        [code]: { letra, unidade, nome: nome || `Esquadrão ${letra}`, capitao, atualizadoEm: Date.now() }
+      };
+      await updateDoc(refPrincipal, { esquadroes });
+      msg(`Esquadrão ${code} criado.`);
+    }
+
+    async function salvarMembro(){
+      if (!podeGerir()) return msg("Sem permissão de gestão.");
+      const nome = document.getElementById("mNome").value.trim();
+      if (!nome) return msg("Nome obrigatório.");
+      const key = norm(nome);
+      const unidade = document.getElementById("mUnidade").value.trim();
+      const esquadrao = document.getElementById("mEsquadrao").value.trim().toUpperCase();
+      const membro = {
+        nome: title(nome),
+        cargo: document.getElementById("mCargo").value,
+        unidade: unidade || null,
+        esquadrao: esquadrao || null,
+        poder: document.getElementById("mPoder").value.trim() || null,
+        alcunha: document.getElementById("mAlcunha").value.trim() || null,
+        atualizadoEm: Date.now()
+      };
+      const membros = { ...(data.membros || {}), [key]: membro };
+      await updateDoc(refPrincipal, { membros });
+      msg(`${membro.nome} salvo${esquadrao && unidade ? " em " + codigoEsquadrao(esquadrao, unidade) : ""}.`);
+    }
+
+    async function seed(){
+      if (!podeGerir()) return msg("Sem permissão de gestão.");
+      if (!confirm("Isso grava a estrutura base da Nova Nexus. Continuar?")) return;
+
+      const membros = {
+        "samuel": { nome:"Samuel", cargo:"Supremo Comandante", alcunha:"Justiceiro Escarlate", poder:"Terremoto", unidade:null, esquadrao:null },
+        "leonardo": { nome:"Leonardo", cargo:"Comandante de Frota", alcunha:"Verdant Sentinel", poder:"Plantas", unidade:null, esquadrao:null },
+        "talles": { nome:"Talles", cargo:"Coadjutor Geral", alcunha:"Magneto", poder:"Magnetismo", unidade:null, esquadrao:null },
+
+        "maria clara": { nome:"Maria Clara", cargo:"Comandante", alcunha:"Ice Queen", poder:"Temperatura", unidade:"1", esquadrao:null },
+        "theo": { nome:"Théo", cargo:"Capitão", unidade:"1", esquadrao:"A" },
+        "manuella": { nome:"Manuella", cargo:"Capitão", unidade:"1", esquadrao:"B" },
+        "enri": { nome:"Enri", cargo:"Diretor", unidade:"1", esquadrao:"A" },
+
+        "gael": { nome:"Gael", cargo:"Comandante", unidade:"2", esquadrao:null },
+        "lorena gomes": { nome:"Lorena Gomes", cargo:"Capitão", unidade:"2", esquadrao:"A" },
+        "laura": { nome:"Laura", cargo:"Diretor", unidade:"2", esquadrao:"A" },
+
+        "juan": { nome:"Juan", cargo:"Comandante", alcunha:"VibraXplosion", poder:"Gigantificação", unidade:"3", esquadrao:null },
+        "lorenzo ricardo": { nome:"Lorenzo Ricardo", cargo:"Capitão", unidade:"3", esquadrao:"A" },
+        "vitoria": { nome:"Vitória", cargo:"Capitão", unidade:"3", esquadrao:"B" },
+        "rebecca": { nome:"Rebecca", cargo:"Diretor", unidade:"3", esquadrao:"A" },
+
+        "lucas": { nome:"Lucas", cargo:"Comandante", poder:"Linhas", unidade:"4", esquadrao:null },
+        "pietra": { nome:"Pietra", cargo:"Capitão", unidade:"4", esquadrao:"A" },
+        "mateo": { nome:"Mateo", cargo:"Diretor", unidade:"4", esquadrao:"A" },
+        "caio": { nome:"Caio", cargo:"Diretor", unidade:"4", esquadrao:"B" },
+
+        "noah": { nome:"Noah", cargo:"Comandante", alcunha:"Rei Eletrovoltático", poder:"Eletricidade", unidade:"5", esquadrao:null },
+        "maria eduarda": { nome:"Maria Eduarda", cargo:"Capitão", unidade:"5", esquadrao:"A" },
+        "ezequiel": { nome:"Ezequiel", cargo:"Diretor", unidade:"5", esquadrao:"A" },
+
+        "gabriel coutinho": { nome:"Gabriel Coutinho", cargo:"Comandante", alcunha:"Glacial Dominion", poder:"Fogo", unidade:"6", esquadrao:null },
+        "luana": { nome:"Luana", cargo:"Capitão", unidade:"6", esquadrao:"A" },
+        "gabriela": { nome:"Gabriela", cargo:"Capitão", unidade:"6", esquadrao:"B" },
+        "luiz": { nome:"Luiz", cargo:"Diretor", unidade:"6", esquadrao:"A" },
+
+        "rafael": { nome:"Rafael", cargo:"Comandante", poder:"Decaimento", unidade:"7", esquadrao:null },
+        "ana leticia": { nome:"Ana Letícia", cargo:"Capitão", unidade:"7", esquadrao:"A" },
+        "maria alicia": { nome:"Maria Alícia", cargo:"Diretor", unidade:"7", esquadrao:"A" },
+
+        "felipe": { nome:"Felipe", cargo:"Comandante", alcunha:"Escorpião Negro", poder:"Absorção", unidade:"8", esquadrao:null },
+        "lais": { nome:"Laís", cargo:"Capitão", poder:"Cola", unidade:"8", esquadrao:"A" },
+        "esmael": { nome:"Esmael", cargo:"Diretor", poder:"Ectoplasma", unidade:"8", esquadrao:"A" },
+
+        "davi": { nome:"Davi", cargo:"Comandante", poder:"Vento", unidade:"9", esquadrao:null }
+      };
+
+      const unidades = {
+  "1": { lider: "Maria Clara" },
+  "2": { lider: "Gael" },
+  "3": { lider: "Juan" },
+  "4": { lider: "Lucas" },
+  "5": { lider: "Noah" },
+  "6": { lider: "Gabriel Coutinho" },
+  "7": { lider: "Rafael" },
+  "8": { lider: "Felipe" },
+  "9": { lider: "Davi" }
+};
+
+const esquadroes = {
+  "EAU1": { letra: "A", unidade: "1", capitao: "Théo" },
+  "EBU1": { letra: "B", unidade: "1", capitao: "Manuella" },
+  "EAU2": { letra: "A", unidade: "2", capitao: "Lorena Gomes" },
+  "EAU3": { letra: "A", unidade: "3", capitao: "Lorenzo Ricardo" },
+  "EBU3": { letra: "B", unidade: "3", capitao: "Vitória" },
+  "EAU4": { letra: "A", unidade: "4", capitao: "Pietra" },
+  "EBU4": { letra: "B", unidade: "4", capitao: "" },
+  "EAU5": { letra: "A", unidade: "5", capitao: "Maria Eduarda" },
+  "EAU6": { letra: "A", unidade: "6", capitao: "Luana" },
+  "EBU6": { letra: "B", unidade: "6", capitao: "Gabriela" },
+  "EAU7": { letra: "A", unidade: "7", capitao: "Ana Letícia" },
+  "EAU8": { letra: "A", unidade: "8", capitao: "Laís" }
+};
+
+      await setDoc(refPrincipal, {
+        membros, unidades, esquadroes,
+        historico: data.historico || {},
+        notificacoes: data.notificacoes || {}
+      }, { merge: true });
+
+      msg("Estrutura Nova Nexus carregada no Firestore.");
+    }
+
+    function login(){
+      const nome = el.loginNome.value.trim();
+      const senha = el.loginSenha.value;
+      el.loginErro.textContent = "";
+      const key = norm(nome);
+      if (!SENHAS[key] && !Object.keys(SENHAS).some(k => norm(k) === key)) {
+        el.loginErro.textContent = "Membro não encontrado.";
+        return;
+      }
+      const senhaOk = SENHAS[key] || SENHAS[Object.keys(SENHAS).find(k => norm(k) === key)];
+      if (senha !== senhaOk) {
+        el.loginErro.textContent = "Senha incorreta.";
+        return;
+      }
+      user = {
+        nome: title(nome),
+        pilar: ["samuel","leonardo","talles"].includes(key)
+      };
+      el.login.style.display = "none";
+      el.who.textContent = user.nome;
+      ensureDoc().then(listen);
+    }
+
+    el.btnLogin.onclick = login;
+    el.loginSenha.addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+    document.getElementById("btnCriarUnidade").onclick = criarUnidade;
+    document.getElementById("btnCriarEsquadrao").onclick = criarEsquadrao;
+    document.getElementById("btnSalvarMembro").onclick = salvarMembro;
+    document.getElementById("btnSeed").onclick = seed;
+  </script>
+</body>
+</html>
