@@ -337,6 +337,59 @@ summary:hover{
     function title(s){
       return String(s||"").replace(/\b\w/g, c => c.toUpperCase());
     }
+    async function enviarSistemaSMN(texto){
+
+  try{
+
+    await fetch(
+
+      "https://nova-nexus-smn-default-rtdb.firebaseio.com/smn/canais/sistema/msgs.json",
+
+      {
+
+        method:"POST",
+
+        headers:{
+
+          "Content-Type":"application/json"
+
+        },
+
+        body:JSON.stringify({
+
+          uid:"sistema",
+
+          nome:"SEU",
+
+          cargo:"Sistema",
+
+          texto,
+
+          createdAt:Date.now(),
+
+          reacoes:{}
+
+        })
+
+      }
+
+    );
+
+  }
+
+  catch(err){
+
+    console.error(
+
+      "SMN",
+
+      err
+
+    );
+
+  }
+
+}
     function codigoEsquadrao(letra, unidade){
       return `E${String(letra||"").toUpperCase()}U${unidade}`;
     }
@@ -844,6 +897,7 @@ summary:hover{
       if (!num || !nome) return msg("Número e nome da unidade são obrigatórios.");
       const unidades = { ...(data.unidades || {}), [num]: { nome, lider, atualizadoEm: Date.now() } };
       await updateDoc(refPrincipal, { unidades });
+      await enviarSistemaSMN( `⚔️ Esquadrão ${code} criado por ${user.nome}`);
       msg(`Unidade ${num} salva.`);
     }
 
@@ -860,6 +914,12 @@ summary:hover{
         [code]: { letra, unidade, nome: nome || `Esquadrão ${letra}`, capitao, atualizadoEm: Date.now() }
       };
       await updateDoc(refPrincipal, { esquadroes });
+      await enviarSistemaSMN(
+
+  `🛡️ Unidade ${num} criada por ${user.nome}`
+
+);
+
       msg(`Esquadrão ${code} criado.`);
     }
 
@@ -880,8 +940,22 @@ summary:hover{
         atualizadoEm: Date.now()
       };
       const membros = { ...(data.membros || {}), [key]: membro };
+      const novo = !data.membros[key];
       await updateDoc(refPrincipal, { membros });
       msg(`${membro.nome} salvo${esquadrao && unidade ? " em " + codigoEsquadrao(esquadrao, unidade) : ""}.`);
+      await enviarSistemaSMN(
+
+  novo
+
+  ?
+
+  `👥 Novo membro: ${membro.nome}`
+
+  :
+
+  `📝 Membro atualizado: ${membro.nome}`
+
+);
     }
 
     async function seed(){
@@ -1155,6 +1229,11 @@ const esquadroes = {
         historico: data.historico || {},
         notificacoes: data.notificacoes || {}
       }, { merge: true });
+      await enviarSistemaSMN(
+
+  "🌳 Estrutura Nova Nexus carregada"
+
+);
 
       msg("Estrutura Nova Nexus carregada no Firestore.");
     }
