@@ -44,17 +44,7 @@
       font-weight:700;cursor:pointer;padding:0 14px
     }
     .btn.secondary{background:#152033;color:var(--cyan);border:1px solid #155E75}
-    .btn.danger{background:#7F1D1D;color:#FECACA}
-    .row{display:flex;gap:8px;flex-wrap:wrap}
     .empty{color:var(--muted);font-size:13px;padding:10px;text-align:center}
-    .tree-unit{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
-    .tree-unit > summary,.tree-sq > summary{
-      list-style:none;cursor:pointer;padding:12px 14px;background:#0B1220;
-      display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap
-    }
-    .tree-unit > summary::-webkit-details-marker,.tree-sq > summary::-webkit-details-marker{display:none}
-    .tree-sq{border-top:1px solid var(--line)}
-    .tree-sq > summary{background:#0E1628}
     .membros-list{padding:8px 12px 12px}
     .membro-line{
       padding:8px 10px;margin:6px 0;border-radius:10px;background:#0F172A;border:1px solid #1E293B;
@@ -70,29 +60,14 @@
     .login-card p{color:var(--muted);font-size:13px;margin-bottom:14px}
     .erro{color:#FCA5A5;font-size:13px;min-height:18px;margin-top:8px}
     .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#0F172A;border:1px solid var(--line);color:var(--muted)}
-    details{
-
-  margin-bottom:8px;
-
-}
-
-summary{
-
-  cursor:pointer;
-
-  padding:10px;
-
-  border-radius:10px;
-
-  background:#0F172A;
-
-}
-
-summary:hover{
-
-  background:#152033;
-
-}
+    details{margin-bottom:8px}
+    summary{
+      cursor:pointer;padding:10px 12px;border-radius:10px;background:#0F172A;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+      list-style:none
+    }
+    summary::-webkit-details-marker{display:none}
+    summary:hover{background:#152033}
   </style>
 </head>
 <body>
@@ -132,16 +107,14 @@ summary:hover{
   </nav>
 
   <main>
-    <!-- HIERARQUIA -->
     <section id="tab-hierarquia" class="panel active">
       <div class="card">
         <h3>Árvore ao vivo</h3>
-        <div class="meta">Unidade = número • Esquadrão = letra • Código = <b style="color:#67E8F9">E + letra + U + número</b> (ex: EAU1)</div>
+        <div class="meta">Tudo fechado no início • Samuel → Leonardo (Fronte) / Talles (Retaguarda) → Comandantes → Unidade → Esquadrões</div>
       </div>
       <div id="arvore" class="empty">Carregando estrutura...</div>
     </section>
 
-    <!-- MEMBROS -->
     <section id="tab-membros" class="panel">
       <div class="card">
         <h3>Membros cadastrados</h3>
@@ -150,7 +123,6 @@ summary:hover{
       <div id="listaMembrosView" class="grid"></div>
     </section>
 
-    <!-- UNIDADES -->
     <section id="tab-unidades" class="panel">
       <div class="card">
         <h3>Unidades</h3>
@@ -159,16 +131,14 @@ summary:hover{
       <div id="listaUnidades" class="grid"></div>
     </section>
 
-    <!-- ESQUADRÕES -->
     <section id="tab-esquadroes" class="panel">
       <div class="card">
         <h3>Esquadrões</h3>
-        <div class="meta">Identificados por letra + unidade → código EAU1, EBU2…</div>
+        <div class="meta">Código = E + letra + U + número (ex: EAU1)</div>
       </div>
       <div id="listaEsquadroes" class="grid"></div>
     </section>
 
-    <!-- GESTÃO -->
     <section id="tab-gestao" class="panel">
       <div class="grid">
         <div class="card">
@@ -176,8 +146,6 @@ summary:hover{
           <div class="form">
             <label>Número da unidade</label>
             <input id="uNumero" type="number" min="1" placeholder="1" />
-            <label>Nome da unidade</label>
-            <input id="uNome" placeholder="Ex: Unidade Aurora" />
             <label>Líder (nome do membro)</label>
             <input id="uLider" placeholder="Ex: Maria Clara" />
             <button id="btnCriarUnidade">Criar unidade</button>
@@ -191,8 +159,6 @@ summary:hover{
             <input id="eLetra" maxlength="1" placeholder="A" style="text-transform:uppercase" />
             <label>Número da unidade</label>
             <input id="eUnidade" type="number" min="1" placeholder="1" />
-            <label>Nome do esquadrão</label>
-            <input id="eNome" placeholder="Ex: Esquadrão Cristal" />
             <label>Capitão (opcional)</label>
             <input id="eCapitao" placeholder="Ex: Théo" />
             <button id="btnCriarEsquadrao">Criar esquadrão</button>
@@ -219,6 +185,13 @@ summary:hover{
               <option>Novato</option>
               <option>Membro</option>
             </select>
+            <label>Divisão</label>
+            <select id="mDivisao">
+              <option value="">—</option>
+              <option value="supremo">Supremo</option>
+              <option value="fronte">Fronte</option>
+              <option value="retaguarda">Retaguarda</option>
+            </select>
             <label>Unidade (número)</label>
             <input id="mUnidade" type="number" min="1" placeholder="1" />
             <label>Esquadrão (letra)</label>
@@ -234,7 +207,7 @@ summary:hover{
         <div class="card">
           <h3>Semear estrutura inicial</h3>
           <div class="meta" style="margin-bottom:10px">
-            Preenche Pilares + 9 comandantes (Felipe/Davi) e unidades/esquadrões base. Só use se estiver vazio.
+            Grava Pilares + comandantes + unidades/esquadrões base.
           </div>
           <button class="btn secondary" id="btnSeed">Carregar estrutura Nova Nexus</button>
         </div>
@@ -244,19 +217,16 @@ summary:hover{
   </main>
 
   <script type="module">
-    // ===== COLE A CONFIG DO PROJETO SGF MOBILE AQUI =====
- const firebaseConfig = {
-  apiKey: "AIzaSyBgsJ8lDq3Z1eieDq3XA8iZ8GXRRVTCBzQ",
-  authDomain: "sgf-mobile-ed9e4.firebaseapp.com",
-  projectId: "sgf-mobile-ed9e4",
-  storageBucket: "sgf-mobile-ed9e4.firebasestorage.app",
-  messagingSenderId: "621381698475",
-  appId: "1:621381698475:web:5130df5bae4f1db19708ee",
-  measurementId: "G-8VP3P3FJYD"
-};
-    // ====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBgsJ8lDq3Z1eieDq3XA8iZ8GXRRVTCBzQ",
+      authDomain: "sgf-mobile-ed9e4.firebaseapp.com",
+      projectId: "sgf-mobile-ed9e4",
+      storageBucket: "sgf-mobile-ed9e4.firebasestorage.app",
+      messagingSenderId: "621381698475",
+      appId: "1:621381698475:web:5130df5bae4f1db19708ee",
+      measurementId: "G-8VP3P3FJYD"
+    };
 
-    // Senhas locais (iguais ao SMN) — só para entrar no SEU
     const SENHAS = {
       "samuel": "k9p2xm",
       "leonardo": "q7m4vz",
@@ -322,7 +292,7 @@ summary:hover{
       listaUnidades: document.getElementById("listaUnidades"),
       listaEsquadroes: document.getElementById("listaEsquadroes"),
       gestaoMsg: document.getElementById("gestaoMsg"),
-      listaMembros: document.getElementById("listaMembros"),
+      listaMembros: document.getElementById("listaMembros")
     };
 
     Object.keys(SENHAS).forEach(n => {
@@ -337,66 +307,13 @@ summary:hover{
     function title(s){
       return String(s||"").replace(/\b\w/g, c => c.toUpperCase());
     }
-    async function enviarSistemaSMN(texto){
-
-  try{
-
-    await fetch(
-
-      "https://nova-nexus-smn-default-rtdb.firebaseio.com/smn/canais/sistema/msgs.json",
-
-      {
-
-        method:"POST",
-
-        headers:{
-
-          "Content-Type":"application/json"
-
-        },
-
-        body:JSON.stringify({
-
-          uid:"sistema",
-
-          nome:"SEU",
-
-          cargo:"Sistema",
-
-          texto,
-
-          createdAt:Date.now(),
-
-          reacoes:{}
-
-        })
-
-      }
-
-    );
-
-  }
-
-  catch(err){
-
-    console.error(
-
-      "SMN",
-
-      err
-
-    );
-
-  }
-
-}
     function codigoEsquadrao(letra, unidade){
       return `E${String(letra||"").toUpperCase()}U${unidade}`;
     }
     function podeGerir(){
       if (!user) return false;
       const cargo = (data.membros[norm(user.nome)]?.cargo || "").toLowerCase();
-      return user.pilar || cargo.includes("comandante") || cargo.includes("pilar") || cargo.includes("supremo") || cargo.includes("coadjutor") || cargo.includes("frota");
+      return user.pilar || cargo.includes("comandante") || cargo.includes("supremo") || cargo.includes("coadjutor") || cargo.includes("frota");
     }
     function setConn(on){
       el.conn.className = on ? "on" : "off";
@@ -404,7 +321,28 @@ summary:hover{
     }
     function msg(t){ el.gestaoMsg.textContent = t; }
 
-    // Tabs
+    async function enviarSistemaSMN(texto){
+      try{
+        await fetch(
+          "https://nova-nexus-smn-default-rtdb.firebaseio.com/smn/canais/sistema/msgs.json",
+          {
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify({
+              uid:"sistema",
+              nome:"SEU",
+              cargo:"Sistema",
+              texto,
+              createdAt: Date.now(),
+              reacoes:{}
+            })
+          }
+        );
+      } catch(err){
+        console.error("SMN", err);
+      }
+    }
+
     document.querySelectorAll(".tab").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -421,382 +359,137 @@ summary:hover{
       renderEsquadroes();
     }
 
-  function renderArvore(){
+    function renderArvore(){
+      const membros = data.membros || {};
+      const esquadroes = data.esquadroes || {};
 
-  const membros = data.membros || {};
+      const fronte = Object.values(membros)
+        .filter(m => norm(m.divisao) === "fronte" && norm(m.cargo) === "comandante")
+        .sort((a,b) => String(a.nome).localeCompare(String(b.nome)));
 
-  const fronte = Object.values(membros)
+      const retaguarda = Object.values(membros)
+        .filter(m => norm(m.divisao) === "retaguarda" && norm(m.cargo) === "comandante")
+        .sort((a,b) => String(a.nome).localeCompare(String(b.nome)));
 
-  .filter(
+      function blocoComandante(comandante){
+        const unidade = comandante.unidade != null ? String(comandante.unidade) : null;
+        const sqs = Object.entries(esquadroes)
+          .filter(([,e]) => unidade && String(e.unidade) === unidade)
+          .sort((a,b) => a[0].localeCompare(b[0]));
 
-    m =>
-
-    m.divisao === "fronte" &&
-
-    m.cargo === "Comandante"
-
-  );
-
-  const retaguarda = Object.values(membros)
-
-  .filter(
-
-    m =>
-
-    m.divisao === "retaguarda" &&
-
-    m.cargo === "Comandante"
-
-  );
-
-  const leonardo = membros["leonardo"];
-
-  const talles = membros["talles"];
-
-  let html = `
-
-  <details>
-
-    <summary>
-
-      <b>Supremo Comandante</b>
-
-    </summary>
-
-    <div class="membros-list">
-
-      <div class="membro-line">
-
-        <div>
-
-          <b>Samuel</b>
-
-          <div>
-
-            <span>
-
-              Supremo Comandante
-
-            </span>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <details>
-
-        <summary>
-
-          <b>Comandante de Frota</b>
-
-        </summary>
-
-        <div class="membros-list">
-
-          <div class="membro-line">
-
-            <div>
-
-              <b>${leonardo?.nome || "Leonardo"}</b>
-
-              <div>
-
-                <span>
-
-                  Responsável pela Fronte
-
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
+        let html = `
           <details>
-
             <summary>
-
-              <b>Fronte</b>
-
+              <b>${comandante.nome}</b>
+              <span class="pill">${comandante.cargo || "Comandante"}${unidade ? " • U" + unidade : ""}</span>
             </summary>
-
-      `;
-
-  fronte.forEach(
-
-    comandante => {
-
-      html += `
-
-      <details>
-
-        <summary>
-
-          <b>
-
-            ${comandante.nome}
-
-          </b>
-
-        </summary>
-
-      `;
-
-      const unidade =
-
-      comandante.unidade;
-
-      const esquadroes =
-      Object.entries(
-
-        data.esquadroes || {}
-
-      )
-
-      .filter(
-
-        ([,e]) =>
-
-        String(
-
-          e.unidade
-
-        ) ===
-
-        String(
-
-          unidade
-
-        )
-
-      );
-
-      html += `
-
-      <div class="membros-list">
-
-        <div class="meta">
-
-          Unidade ${unidade}
-
-        </div>
-
-      `;
-
-      esquadroes.forEach(
-
-        ([codigo,e]) => {
-
-          html += `
-
-          <details>
-
-            <summary>
-
-              <b>${codigo}</b>
-
-            </summary>
-
             <div class="membros-list">
+        `;
 
-          `;
-
-          Object.values(
-
-            membros
-
-          )
-
-          .filter(
-
-            m =>
-
-            String(m.unidade) === String(unidade)
-
-            &&
-
-            String(
-
-              m.esquadrao || ""
-
-            )
-
-            .toUpperCase()
-
-            ===
-
-            String(
-
-              e.letra || ""
-
-            )
-
-            .toUpperCase()
-
-          )
-
-          .forEach(
-
-            m => {
-
-              html += `
-
-              <div class="membro-line">
-
-                <div>
-
-                  <b>
-
-                    ${m.nome}
-
-                  </b>
-
-                  <div>
-
-                    <span>
-
-                      ${m.cargo || ""}
-
-                    </span>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-              `;
-
-            }
-
-          );
-
-          html += `
-
-            </div>
-
-          </details>
-
-          `;
-
+        if (!unidade) {
+          html += `<div class="empty">Sem unidade vinculada</div></div></details>`;
+          return html;
         }
 
-      );
+        html += `<div class="meta" style="margin-bottom:8px">Unidade ${unidade}</div>`;
 
-      html += `
+        if (!sqs.length) {
+          html += `<div class="empty">Nenhum esquadrão nesta unidade</div>`;
+        } else {
+          sqs.forEach(([codigo, e]) => {
+            const mems = Object.values(membros).filter(m =>
+              String(m.unidade) === unidade &&
+              norm(m.esquadrao) === norm(e.letra) &&
+              norm(m.cargo) !== "comandante"
+            );
 
-      </div>
+            html += `
+              <details>
+                <summary>
+                  <b>${codigo}</b>
+                  <span class="pill">${e.capitao ? "Cap: " + e.capitao : "Sem capitão"}</span>
+                </summary>
+                <div class="membros-list">
+            `;
 
-      </details>
+            if (!mems.length) {
+              html += `<div class="empty">Nenhum membro neste esquadrão</div>`;
+            } else {
+              mems.forEach(m => {
+                html += `
+                  <div class="membro-line">
+                    <div>
+                      <b>${m.nome}</b>
+                      <div><span>${m.cargo || ""}${m.alcunha ? " • " + m.alcunha : ""}</span></div>
+                    </div>
+                    <span class="tag cargo">${m.cargo || ""}</span>
+                  </div>
+                `;
+              });
+            }
+            html += `</div></details>`;
+          });
+        }
 
-      `;
+        html += `</div></details>`;
+        return html;
+      }
 
-    }
-
-  );
-
-  html += `
-
-          </details>
-
-        </div>
-
-      </details>
-
-      <details>
-
-        <summary>
-
-          <b>Coadjutor Geral</b>
-
-        </summary>
-
-        <div class="membros-list">
-
-          <div class="membro-line">
-
-            <div>
-
-              <b>${talles?.nome || "Talles"}</b>
-
+      el.arvore.innerHTML = `
+        <details>
+          <summary>
+            <b>Supremo Comandante</b>
+            <span class="pill">Samuel</span>
+          </summary>
+          <div class="membros-list">
+            <div class="membro-line">
               <div>
-
-                <span>
-
-                  Responsável pela Retaguarda
-
-                </span>
-
+                <b>Samuel</b>
+                <div><span>Justiceiro Escarlate • Autoridade máxima</span></div>
               </div>
-
+              <span class="tag cargo">Supremo Comandante</span>
             </div>
 
+            <details>
+              <summary>
+                <b>Comandante de Frota — Leonardo</b>
+                <span class="pill">Fronte</span>
+              </summary>
+              <div class="membros-list">
+                <div class="membro-line">
+                  <div>
+                    <b>${membros.leonardo?.nome || "Leonardo"}</b>
+                    <div><span>Líder da Fronte</span></div>
+                  </div>
+                  <span class="tag cargo">Comandante de Frota</span>
+                </div>
+                <div class="meta" style="margin:8px 0">Comandantes da Fronte</div>
+                ${fronte.length ? fronte.map(blocoComandante).join("") : `<div class="empty">Nenhum comandante na Fronte</div>`}
+              </div>
+            </details>
+
+            <details>
+              <summary>
+                <b>Coadjutor Geral — Talles</b>
+                <span class="pill">Retaguarda</span>
+              </summary>
+              <div class="membros-list">
+                <div class="membro-line">
+                  <div>
+                    <b>${membros.talles?.nome || "Talles"}</b>
+                    <div><span>Líder da Retaguarda</span></div>
+                  </div>
+                  <span class="tag cargo">Coadjutor Geral</span>
+                </div>
+                <div class="meta" style="margin:8px 0">Comandantes da Retaguarda</div>
+                ${retaguarda.length ? retaguarda.map(blocoComandante).join("") : `<div class="empty">Nenhum comandante na Retaguarda</div>`}
+              </div>
+            </details>
           </div>
-
-          <details>
-
-            <summary>
-
-              <b>Retaguarda</b>
-
-            </summary>
-
+        </details>
       `;
-
-  retaguarda.forEach(
-
-    comandante => {
-
-      html += `
-
-      <details>
-
-        <summary>
-
-          <b>
-
-            ${comandante.nome}
-
-          </b>
-
-        </summary>
-
-        <div class="membros-list">
-
-          Unidade
-
-          ${comandante.unidade}
-
-        </div>
-
-      </details>
-
-      `;
-
     }
 
-  );
-
-  html += `
-
-          </details>
-
-        </div>
-
-      </details>
-
-    </div>
-
-  </details>
-
-  `;
-
-  el.arvore.innerHTML = html;
-
-}
     function renderMembros(){
       const arr = Object.values(data.membros || {}).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
       if (!arr.length) {
@@ -810,7 +503,7 @@ summary:hover{
             <h3>${m.nome}</h3>
             <div class="meta">
               <div>${m.cargo || ""} ${m.alcunha ? "• " + m.alcunha : ""}</div>
-              <div>Unidade: ${m.unidade || "—"} | Esquadrão: ${m.esquadrao ? String(m.esquadrao).toUpperCase() : "—"}</div>
+              <div>Divisão: ${m.divisao || "—"} | Unidade: ${m.unidade || "—"} | Esquadrão: ${m.esquadrao ? String(m.esquadrao).toUpperCase() : "—"}</div>
               <div>Poder: ${m.poder || "—"}</div>
             </div>
             <div class="tags">
@@ -831,7 +524,6 @@ summary:hover{
         <div class="card">
           <h3>Unidade ${num}</h3>
           <div class="meta">
-            <div>${u.nome || ""}</div>
             <div>Líder: ${u.lider || "—"}</div>
           </div>
           <div class="tags"><span class="tag code">U${num}</span></div>
@@ -848,7 +540,6 @@ summary:hover{
         <div class="card">
           <h3>${code}</h3>
           <div class="meta">
-            <div>${e.nome || "Esquadrão " + e.letra}</div>
             <div>Unidade ${e.unidade} • Letra ${e.letra}</div>
             <div>Capitão: ${e.capitao || "—"}</div>
           </div>
@@ -892,12 +583,15 @@ summary:hover{
     async function criarUnidade(){
       if (!podeGerir()) return msg("Sem permissão de gestão.");
       const num = String(document.getElementById("uNumero").value || "").trim();
-      const nome = document.getElementById("uNome").value.trim();
       const lider = document.getElementById("uLider").value.trim();
-      if (!num || !nome) return msg("Número e nome da unidade são obrigatórios.");
-      const unidades = { ...(data.unidades || {}), [num]: { nome, lider, atualizadoEm: Date.now() } };
+      if (!num) return msg("Número da unidade é obrigatório.");
+
+      const unidades = {
+        ...(data.unidades || {}),
+        [num]: { lider: lider || null, atualizadoEm: Date.now() }
+      };
       await updateDoc(refPrincipal, { unidades });
-      await enviarSistemaSMN( `⚔️ Esquadrão ${code} criado por ${user.nome}`);
+      await enviarSistemaSMN(`🛡️ Unidade ${num} criada/atualizada por ${user.nome}`);
       msg(`Unidade ${num} salva.`);
     }
 
@@ -905,21 +599,16 @@ summary:hover{
       if (!podeGerir()) return msg("Sem permissão de gestão.");
       const letra = document.getElementById("eLetra").value.trim().toUpperCase();
       const unidade = String(document.getElementById("eUnidade").value || "").trim();
-      const nome = document.getElementById("eNome").value.trim();
       const capitao = document.getElementById("eCapitao").value.trim();
       if (!letra || !unidade) return msg("Letra e unidade são obrigatórios.");
+
       const code = codigoEsquadrao(letra, unidade);
       const esquadroes = {
         ...(data.esquadroes || {}),
-        [code]: { letra, unidade, nome: nome || `Esquadrão ${letra}`, capitao, atualizadoEm: Date.now() }
+        [code]: { letra, unidade, capitao: capitao || "", atualizadoEm: Date.now() }
       };
       await updateDoc(refPrincipal, { esquadroes });
-      await enviarSistemaSMN(
-
-  `🛡️ Unidade ${num} criada por ${user.nome}`
-
-);
-
+      await enviarSistemaSMN(`⚔️ Esquadrão ${code} criado/atualizado por ${user.nome}`);
       msg(`Esquadrão ${code} criado.`);
     }
 
@@ -927,35 +616,37 @@ summary:hover{
       if (!podeGerir()) return msg("Sem permissão de gestão.");
       const nome = document.getElementById("mNome").value.trim();
       if (!nome) return msg("Nome obrigatório.");
+
       const key = norm(nome);
       const unidade = document.getElementById("mUnidade").value.trim();
       const esquadrao = document.getElementById("mEsquadrao").value.trim().toUpperCase();
+      const divisaoSel = document.getElementById("mDivisao").value;
+
+      let divisao = divisaoSel || null;
+      if (!divisao) {
+        if (key === "samuel") divisao = "supremo";
+        else if (key === "leonardo") divisao = "fronte";
+        else if (key === "talles") divisao = "retaguarda";
+        else if (data.membros[key]?.divisao) divisao = data.membros[key].divisao;
+      }
+
       const membro = {
+        ...(data.membros[key] || {}),
         nome: title(nome),
         cargo: document.getElementById("mCargo").value,
+        divisao: divisao || null,
         unidade: unidade || null,
         esquadrao: esquadrao || null,
         poder: document.getElementById("mPoder").value.trim() || null,
         alcunha: document.getElementById("mAlcunha").value.trim() || null,
         atualizadoEm: Date.now()
       };
-      const membros = { ...(data.membros || {}), [key]: membro };
+
       const novo = !data.membros[key];
+      const membros = { ...(data.membros || {}), [key]: membro };
       await updateDoc(refPrincipal, { membros });
+      await enviarSistemaSMN(novo ? `👥 Novo membro: ${membro.nome}` : `📝 Membro atualizado: ${membro.nome}`);
       msg(`${membro.nome} salvo${esquadrao && unidade ? " em " + codigoEsquadrao(esquadrao, unidade) : ""}.`);
-      await enviarSistemaSMN(
-
-  novo
-
-  ?
-
-  `👥 Novo membro: ${membro.nome}`
-
-  :
-
-  `📝 Membro atualizado: ${membro.nome}`
-
-);
     }
 
     async function seed(){
@@ -963,278 +654,77 @@ summary:hover{
       if (!confirm("Isso grava a estrutura base da Nova Nexus. Continuar?")) return;
 
       const membros = {
-    
+        "samuel": { nome:"Samuel", cargo:"Supremo Comandante", divisao:"supremo", alcunha:"Justiceiro Escarlate", poder:"Terremoto" },
+        "leonardo": { nome:"Leonardo", cargo:"Comandante de Frota", divisao:"fronte", lidera:"fronte", alcunha:"Verdant Sentinel", poder:"Plantas" },
+        "talles": { nome:"Talles", cargo:"Coadjutor Geral", divisao:"retaguarda", lidera:"retaguarda", alcunha:"Magneto", poder:"Magnetismo" },
 
-  "samuel": {
-    nome:"Samuel",
-    cargo:"Supremo Comandante",
-    divisao:"supremo",
-    alcunha:"Justiceiro Escarlate",
-    poder:"Terremoto"
-  },
+        "maria clara": { nome:"Maria Clara", cargo:"Comandante", divisao:"fronte", unidade:"1", poder:"Temperatura", alcunha:"Ice Queen" },
+        "gael": { nome:"Gael", cargo:"Comandante", divisao:"fronte", unidade:"2" },
+        "juan": { nome:"Juan", cargo:"Comandante", divisao:"fronte", unidade:"3", poder:"Gigantificação", alcunha:"VibraXplosion" },
+        "lucas": { nome:"Lucas", cargo:"Comandante", divisao:"fronte", unidade:"4", poder:"Linhas" },
 
-  "leonardo": {
-    nome:"Leonardo",
-    cargo:"Comandante de Frota",
-    divisao:"fronte",
-    lidera:"fronte",
-    alcunha:"Verdant Sentinel",
-    poder:"Plantas"
-  },
+        "noah": { nome:"Noah", cargo:"Comandante", divisao:"retaguarda", unidade:"5", poder:"Eletricidade", alcunha:"Rei Eletrovoltático" },
+        "gabriel coutinho": { nome:"Gabriel Coutinho", cargo:"Comandante", divisao:"retaguarda", unidade:"6", poder:"Fogo", alcunha:"Glacial Dominion" },
+        "rafael": { nome:"Rafael", cargo:"Comandante", divisao:"retaguarda", unidade:"7", poder:"Decaimento" },
+        "felipe": { nome:"Felipe", cargo:"Comandante", divisao:"retaguarda", unidade:"8", poder:"Absorção", alcunha:"Escorpião Negro" },
+        "davi": { nome:"Davi", cargo:"Comandante", divisao:"retaguarda", unidade:"9", poder:"Vento" },
 
-  "talles": {
-    nome:"Talles",
-    cargo:"Coadjutor Geral",
-    divisao:"retaguarda",
-    lidera:"retaguarda",
-    alcunha:"Magneto",
-    poder:"Magnetismo"
-  },
-
-  "maria clara": {
-    nome:"Maria Clara",
-    cargo:"Comandante",
-    divisao:"fronte",
-    unidade:"1"
-  },
-
-  "gael": {
-    nome:"Gael",
-    cargo:"Comandante",
-    divisao:"fronte",
-    unidade:"2"
-  },
-
-  "juan": {
-    nome:"Juan",
-    cargo:"Comandante",
-    divisao:"fronte",
-    unidade:"3"
-  },
-
-  "lucas": {
-    nome:"Lucas",
-    cargo:"Comandante",
-    divisao:"fronte",
-    unidade:"4"
-  },
-
-  "noah": {
-    nome:"Noah",
-    cargo:"Comandante",
-    divisao:"retaguarda",
-    unidade:"5"
-  },
-
-  "gabriel coutinho": {
-    nome:"Gabriel Coutinho",
-    cargo:"Comandante",
-    divisao:"retaguarda",
-    unidade:"6"
-  },
-
-  "rafael": {
-    nome:"Rafael",
-    cargo:"Comandante",
-    divisao:"retaguarda",
-    unidade:"7"
-  },
-
-  "felipe": {
-    nome:"Felipe",
-    cargo:"Comandante",
-    divisao:"retaguarda",
-    unidade:"8"
-  },
-
-  "davi": {
-    nome:"Davi",
-    cargo:"Comandante",
-    divisao:"retaguarda",
-    unidade:"9"
-  },
-
-  "theo": {
-    nome:"Théo",
-    cargo:"Capitão",
-    unidade:"1",
-    esquadrao:"A"
-  },
-
-  "manuella": {
-    nome:"Manuella",
-    cargo:"Capitão",
-    unidade:"1",
-    esquadrao:"B"
-  },
-
-  "enri": {
-    nome:"Enri",
-    cargo:"Diretor",
-    unidade:"1",
-    esquadrao:"A"
-  },
-
-  "lorena gomes": {
-    nome:"Lorena Gomes",
-    cargo:"Capitão",
-    unidade:"2",
-    esquadrao:"A"
-  },
-
-  "laura": {
-    nome:"Laura",
-    cargo:"Diretor",
-    unidade:"2",
-    esquadrao:"A"
-  },
-
-  "lorenzo ricardo": {
-    nome:"Lorenzo Ricardo",
-    cargo:"Capitão",
-    unidade:"3",
-    esquadrao:"A"
-  },
-
-  "vitoria": {
-    nome:"Vitória",
-    cargo:"Capitão",
-    unidade:"3",
-    esquadrao:"B"
-  },
-
-  "rebecca": {
-    nome:"Rebecca",
-    cargo:"Diretor",
-    unidade:"3",
-    esquadrao:"A"
-  },
-
-  "pietra": {
-    nome:"Pietra",
-    cargo:"Capitão",
-    unidade:"4",
-    esquadrao:"A"
-  },
-
-  "mateo": {
-    nome:"Mateo",
-    cargo:"Diretor",
-    unidade:"4",
-    esquadrao:"A"
-  },
-
-  "caio": {
-    nome:"Caio",
-    cargo:"Diretor",
-    unidade:"4",
-    esquadrao:"B"
-  },
-
-  "maria eduarda": {
-    nome:"Maria Eduarda",
-    cargo:"Capitão",
-    unidade:"5",
-    esquadrao:"A"
-  },
-
-  "ezequiel": {
-    nome:"Ezequiel",
-    cargo:"Diretor",
-    unidade:"5",
-    esquadrao:"A"
-  },
-
-  "luana": {
-    nome:"Luana",
-    cargo:"Capitão",
-    unidade:"6",
-    esquadrao:"A"
-  },
-
-  "gabriela": {
-    nome:"Gabriela",
-    cargo:"Capitão",
-    unidade:"6",
-    esquadrao:"B"
-  },
-
-  "luiz": {
-    nome:"Luiz",
-    cargo:"Diretor",
-    unidade:"6",
-    esquadrao:"A"
-  },
-
-  "ana leticia": {
-    nome:"Ana Letícia",
-    cargo:"Capitão",
-    unidade:"7",
-    esquadrao:"A"
-  },
-
-  "maria alicia": {
-    nome:"Maria Alícia",
-    cargo:"Diretor",
-    unidade:"7",
-    esquadrao:"A"
-  },
-
-  "lais": {
-    nome:"Laís",
-    cargo:"Capitão",
-    unidade:"8",
-    esquadrao:"A"
-  },
-
-  "esmael": {
-    nome:"Esmael",
-    cargo:"Diretor",
-    unidade:"8",
-    esquadrao:"A"
-  }
-
-};
-
+        "theo": { nome:"Théo", cargo:"Capitão", unidade:"1", esquadrao:"A" },
+        "manuella": { nome:"Manuella", cargo:"Capitão", unidade:"1", esquadrao:"B" },
+        "enri": { nome:"Enri", cargo:"Diretor", unidade:"1", esquadrao:"A" },
+        "lorena gomes": { nome:"Lorena Gomes", cargo:"Capitão", unidade:"2", esquadrao:"A" },
+        "laura": { nome:"Laura", cargo:"Diretor", unidade:"2", esquadrao:"A" },
+        "lorenzo ricardo": { nome:"Lorenzo Ricardo", cargo:"Capitão", unidade:"3", esquadrao:"A" },
+        "vitoria": { nome:"Vitória", cargo:"Capitão", unidade:"3", esquadrao:"B" },
+        "rebecca": { nome:"Rebecca", cargo:"Diretor", unidade:"3", esquadrao:"A" },
+        "pietra": { nome:"Pietra", cargo:"Capitão", unidade:"4", esquadrao:"A" },
+        "mateo": { nome:"Mateo", cargo:"Diretor", unidade:"4", esquadrao:"A" },
+        "caio": { nome:"Caio", cargo:"Diretor", unidade:"4", esquadrao:"B" },
+        "maria eduarda": { nome:"Maria Eduarda", cargo:"Capitão", unidade:"5", esquadrao:"A" },
+        "ezequiel": { nome:"Ezequiel", cargo:"Diretor", unidade:"5", esquadrao:"A" },
+        "luana": { nome:"Luana", cargo:"Capitão", unidade:"6", esquadrao:"A" },
+        "gabriela": { nome:"Gabriela", cargo:"Capitão", unidade:"6", esquadrao:"B" },
+        "luiz": { nome:"Luiz", cargo:"Diretor", unidade:"6", esquadrao:"A" },
+        "ana leticia": { nome:"Ana Letícia", cargo:"Capitão", unidade:"7", esquadrao:"A" },
+        "maria alicia": { nome:"Maria Alícia", cargo:"Diretor", unidade:"7", esquadrao:"A" },
+        "lais": { nome:"Laís", cargo:"Capitão", unidade:"8", esquadrao:"A", poder:"Cola" },
+        "esmael": { nome:"Esmael", cargo:"Diretor", unidade:"8", esquadrao:"A", poder:"Ectoplasma" }
+      };
 
       const unidades = {
-  "1": { lider: "Maria Clara" },
-  "2": { lider: "Gael" },
-  "3": { lider: "Juan" },
-  "4": { lider: "Lucas" },
-  "5": { lider: "Noah" },
-  "6": { lider: "Gabriel Coutinho" },
-  "7": { lider: "Rafael" },
-  "8": { lider: "Felipe" },
-  "9": { lider: "Davi" }
-};
+        "1": { lider: "Maria Clara" },
+        "2": { lider: "Gael" },
+        "3": { lider: "Juan" },
+        "4": { lider: "Lucas" },
+        "5": { lider: "Noah" },
+        "6": { lider: "Gabriel Coutinho" },
+        "7": { lider: "Rafael" },
+        "8": { lider: "Felipe" },
+        "9": { lider: "Davi" }
+      };
 
-const esquadroes = {
-  "EAU1": { letra: "A", unidade: "1", capitao: "Théo" },
-  "EBU1": { letra: "B", unidade: "1", capitao: "Manuella" },
-  "EAU2": { letra: "A", unidade: "2", capitao: "Lorena Gomes" },
-  "EAU3": { letra: "A", unidade: "3", capitao: "Lorenzo Ricardo" },
-  "EBU3": { letra: "B", unidade: "3", capitao: "Vitória" },
-  "EAU4": { letra: "A", unidade: "4", capitao: "Pietra" },
-  "EBU4": { letra: "B", unidade: "4", capitao: "" },
-  "EAU5": { letra: "A", unidade: "5", capitao: "Maria Eduarda" },
-  "EAU6": { letra: "A", unidade: "6", capitao: "Luana" },
-  "EBU6": { letra: "B", unidade: "6", capitao: "Gabriela" },
-  "EAU7": { letra: "A", unidade: "7", capitao: "Ana Letícia" },
-  "EAU8": { letra: "A", unidade: "8", capitao: "Laís" }
-};
+      const esquadroes = {
+        "EAU1": { letra: "A", unidade: "1", capitao: "Théo" },
+        "EBU1": { letra: "B", unidade: "1", capitao: "Manuella" },
+        "EAU2": { letra: "A", unidade: "2", capitao: "Lorena Gomes" },
+        "EAU3": { letra: "A", unidade: "3", capitao: "Lorenzo Ricardo" },
+        "EBU3": { letra: "B", unidade: "3", capitao: "Vitória" },
+        "EAU4": { letra: "A", unidade: "4", capitao: "Pietra" },
+        "EBU4": { letra: "B", unidade: "4", capitao: "" },
+        "EAU5": { letra: "A", unidade: "5", capitao: "Maria Eduarda" },
+        "EAU6": { letra: "A", unidade: "6", capitao: "Luana" },
+        "EBU6": { letra: "B", unidade: "6", capitao: "Gabriela" },
+        "EAU7": { letra: "A", unidade: "7", capitao: "Ana Letícia" },
+        "EAU8": { letra: "A", unidade: "8", capitao: "Laís" }
+      };
 
       await setDoc(refPrincipal, {
         membros, unidades, esquadroes,
         historico: data.historico || {},
         notificacoes: data.notificacoes || {}
       }, { merge: true });
-      await enviarSistemaSMN(
 
-  "🌳 Estrutura Nova Nexus carregada"
-
-);
-
+      await enviarSistemaSMN("🌳 Estrutura Nova Nexus carregada");
       msg("Estrutura Nova Nexus carregada no Firestore.");
     }
 
@@ -1243,18 +733,20 @@ const esquadroes = {
       const senha = el.loginSenha.value;
       el.loginErro.textContent = "";
       const key = norm(nome);
-      if (!SENHAS[key] && !Object.keys(SENHAS).some(k => norm(k) === key)) {
+
+      const keyFound = Object.keys(SENHAS).find(k => norm(k) === key);
+      if (!keyFound) {
         el.loginErro.textContent = "Membro não encontrado.";
         return;
       }
-      const senhaOk = SENHAS[key] || SENHAS[Object.keys(SENHAS).find(k => norm(k) === key)];
-      if (senha !== senhaOk) {
+      if (senha !== SENHAS[keyFound]) {
         el.loginErro.textContent = "Senha incorreta.";
         return;
       }
+
       user = {
         nome: title(nome),
-        pilar: ["samuel","leonardo","talles"].includes(key)
+        pilar: ["samuel","leonardo","talles"].includes(keyFound)
       };
       el.login.style.display = "none";
       el.who.textContent = user.nome;
